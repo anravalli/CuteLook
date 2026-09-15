@@ -34,7 +34,9 @@ class OverlayLabel(QWidget):
     def text(self) -> str:
         return self._text
 
-    def setPos(self, x: int, y: int) -> None:
+    def setPos(self, x: int, y: int, centered: bool = False) -> None:
+        if centered:
+            x = int(x - self.width()/2)
         self.move(QPoint(x, y))
 
     def setPadding(self, horizontal: int, vertical: int) -> None:

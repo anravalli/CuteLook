@@ -134,5 +134,7 @@ Below are reported a few improvements ideas.
 - [ ] index exception on z change after closing an image
 - [ ] highlight box is not aligned to the image while zooming the scene if the view scrolls
 - [ ] newly opened images appear misplaced if the board view has not been updated (es. drag, resize, etc.)
-- [ ] scene isn't correctly restored when a board is reopened 
+- [ ] scene isn't correctly restored when a board is reopened
+- [ ] fit-to-screen feature unable to center the view if the same has not been "dragged" (or resized)
+
 

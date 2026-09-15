@@ -92,9 +92,10 @@ class ReferenceBoardView(QMainWindow):
 
     def updateImageNameLabelPosition(self):
         view_rect = self._board_area.rect()
-        ol_pos_x = int((view_rect.width() -  self._img_name_label.width() ) / 2)
+        ol_pos_x = int(view_rect.width() / 2)
         ol_pos_y = int(view_rect.height() - 5 - self._img_name_label.height())
-        self._img_name_label.move(ol_pos_x, ol_pos_y)
+
+        self._img_name_label.setPos(ol_pos_x, ol_pos_y, True)
 
     def resizeEvent(self, a0: QResizeEvent):
         super().resizeEvent(a0)
@@ -279,6 +280,7 @@ class ReferenceBoardView(QMainWindow):
         if is_on:
             self._img_name_label.setText(img_name)
             self.updateImageHighlightBox(img_name)
+            self.updateImageNameLabelPosition()
             self._img_name_label.show()
             self._img_highlight_box.show()
         else:
@@ -450,7 +452,7 @@ class BoardGraphicView(QGraphicsView):
         super().fitInView(rect, mode)
         transformation = self.transform()
         print(f"scaling factors: x={transformation.m11()}, y={transformation.m22()}")
-        # self.setCurrentViewScale(transformation.m11())
+        # store back the scale after transformation
         self._scale = transformation.m11()
 
 
