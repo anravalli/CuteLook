@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (
     QMainWindow,
     QAction,
     QToolBar,
+    QToolButton,
     QMenu,
 )
 from PyQt5.QtGui import (
@@ -12,6 +13,8 @@ from PyQt5.QtGui import (
 )
 from PyQt5.QtCore import QSize
 from pydantic import BaseModel, ValidationError
+
+from RecentBoardMenu import RecentBoardMenu
 
 class BoardActionConfigModel(BaseModel):
     custom_icon: list[str] = []
@@ -49,6 +52,8 @@ class ReferenceBoardMenuFactory:
     _use_os_theme: bool = False
     _board_actions: dict[str, ReferenceBoardAction] = None
 
+    _recent_boards_menu: QMenu = None
+
     def __init__(self, parent: QMainWindow):
 
         self._board_actions = {}
@@ -72,6 +77,8 @@ class ReferenceBoardMenuFactory:
                 self._context_menu.addSeparator()
                 continue
             self._context_menu.addAction(board_action.action)
+
+        # self.__setup_recent_boards_submenu()
 
     def __load_action_config(self, parent: QWidget):
         with open("./BoardActionsConfig.json", "r", encoding="utf-8") as f:
@@ -109,66 +116,17 @@ class ReferenceBoardMenuFactory:
         action.triggered.connect(callback)
         self._context_menu.addAction(action)
 
-    def __create_recent_boards_submenu(self, action: QAction) -> None :
-        menu_apri = QMenu(self)
-
-        # Personalizzazione estetica con QSS (stile stile "casella di testo")
-        menu_apri.setStyleSheet("""
-                    QMenu {
-                        background-color: #ffffff;
-                        border: 1px solid #b0b0b0;
-                        border-radius: 4px;
-                        padding: 4px;
-                    }
-                    QMenu::item {
-                        padding: 6px 20px 6px 10px;
-                        background-color: transparent;
-                        color: #333333;
-                    }
-                    QMenu::item:selected {
-                        background-color: #0078d4;
-                        color: white;
-                        border-radius: 2px;
-                    }
-                    QMenu::separator {
-                        height: 1px;
-                        background: #cccccc;
-                        margin: 4px 0px 4px 0px;
-                    }
-                """)
-
-        # Voci del menu
-        # A. Voce principale per aprire il dialogo
-        act_dialogo = menu_apri.addAction("Apri file...")
-        act_dialogo.triggered.connect(self.openBoard)
-
-        # B. Separatore
-        menu_apri.addSeparator()
-
-        # C. Lista dei file recenti (fino a 5)
-        file_recenti = [
-            "/percorso/del/documento1.txt",
-            "/percorso/del/documento2.txt",
-            "/percorso/del/progetto3.py",
-            "/percorso/del/note4.md",
-            "/percorso/del/dati5.csv",
-        ]
-
-        for i, file_path in enumerate(file_recenti, start=1):
-            act_recente = menu_apri.addAction(f"Recente {i}: {file_path}")
-            # Collega la scelta del file alla funzione di apertura
-            act_recente.triggered.connect(
-                lambda checked, path=file_path: self.apri_file_recente(path)
-            )
-
-        # 4. Assegna il menu all'azione e alla toolbar
-        action.setMenu(menu_apri)
-        #toolbar.addAction(action_apri)
-
-        # Imposta il comportamento popup immediato
-        button = self._toolbar.widgetForAction(action)
+    def setup_recent_boards_submenu(self, action_key: str,
+                                    open_callback: typing.Callable[[], None],
+                                    open_recent_callback: typing.Callable[[], None],
+                                    board_list = None) -> None :
+        self._recent_boards_menu = RecentBoardMenu(board_list, open_callback, open_recent_callback)
+        self._board_actions[action_key].action.setMenu(self._recent_boards_menu)
+        #self._recent_boards_menu.connect_open_file_dialog(callback)
+        button = self._toolbar.widgetForAction(self._board_actions["open_board"].action)
         if button:
-            button.setPopupMode(button.ToolButtonPopupMode.InstantPopup)
+            button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        #     button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
 
     @property

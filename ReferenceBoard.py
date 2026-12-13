@@ -52,8 +52,8 @@ class ReferenceBoard:
     def view(self) -> ReferenceBoardView:
         return self._board_window
 
-    def setBoardPath(self, path: pathlib.Path) -> None:
-        self._board_path = path
+    # def setBoardPath(self, path: pathlib.Path) -> None:
+    #     self._board_path = path
 
     def updateModifiedStatus(self, modified: bool) -> None:
         title = self._reference_board.board_name
@@ -135,7 +135,7 @@ class ReferenceBoard:
         # print(f"next Z: {self._next_z}")
 
     # need unit test
-    def addNewImage(self, images_paths: [str]) -> None:
+    def addNewImage(self, images_paths: list[str]) -> None:
         default_pos_xy = 50
         initial_pos_multi = 1
         for path in images_paths:
@@ -167,7 +167,7 @@ class ReferenceBoard:
             image_model.view_position["x"] = pos.x()
             image_model.view_position["y"] = pos.y()
 
-            # needed to correctly set the appearence of new images
+            # needed to correctly set the appearance of new images
             image_model.view_size = None
 
             self._z_stack[self._next_z] = image_name
@@ -220,7 +220,7 @@ class ReferenceBoard:
 
     def __fixZStack(self, img_name):
         # print(f"__fixZStack ({img_name})")
-        # get Z of the about to delete image
+        # get Z of the image to be deleted
         z_delete = self._reference_board.reference_images[img_name].z_order
         stack_size = len(self._reference_board.reference_images)
         # z_top = stack_size - 1
@@ -238,7 +238,7 @@ class ReferenceBoard:
             # tell the view that z has changed
             self._board_window.setImageZvalue(img, new_z_index)
 
-        # shirnk the stack
+        # shrink the stack
         self._z_stack.pop(z_delete)
 
     def removeImageFromSelection(self, img_name: str) -> None:
@@ -247,7 +247,7 @@ class ReferenceBoard:
             self._selected_images.remove(img_name)
             self._board_window.deselectImages([img_name])
 
-    # NOTE: this appraoch is valid unless multi selection isn't in place
+    # NOTE: this approach is valid unless multi selection isn't in place
     def checkSelectedImage(self, img_name: str, selected: bool = True) -> None:
         # print(f"selected image: {img_name}")
         if img_name not in self._selected_images:
@@ -375,6 +375,33 @@ class ReferenceBoard:
         # print(f"restoring scene center to: {view_state.scene_center["x"]}, {view_state.scene_center["y"]}")
         self._board_window.setSceneCenter(view_state.scene_center["x"], view_state.scene_center["y"])
 
+    @property
+    def is_new(self):
+        return self._is_new
+
+    @is_new.setter
+    def is_new(self, value):
+        self._is_new = value
+
+    @property
+    def board_id(self):
+        return self._board_id
+
+    @property
+    def board_path(self):
+        return self._board_path
+
+    @board_path.setter
+    def board_path(self, value):
+        self._board_path = value
+
+    @property
+    def has_name(self):
+        return self._has_name
+
+    @has_name.setter
+    def has_name(self, value):
+        self._has_name = value
 
 from os import remove
 

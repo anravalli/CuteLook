@@ -65,9 +65,9 @@ class CuteLook:
 
         # 3. create the controller
         new_board = ReferenceBoard(new_board_id, board_model, board_view)
-        new_board._is_new = is_new
-        new_board._has_name = has_name
-        new_board.setBoardPath(board_path)
+        new_board.is_new = is_new
+        new_board.has_name = has_name
+        new_board.board_path = board_path
 
         # 4. connect relevant view's signals to manager (this)
         # print("CuteLook - connect signals")
@@ -77,7 +77,7 @@ class CuteLook:
         # 5. store the board
         self._boards[new_board_id] = new_board
 
-        if not new_board._is_new:
+        if not new_board.is_new:
             self.addBoardToRecent(new_board)
 
     def closeBoard(self, board_id: int) -> None:
@@ -103,15 +103,15 @@ class CuteLook:
         print(f"num of open boards: {len(self._boards)}")
         if len(self._boards) == 1:
             first_board_key = next(iter(self._boards))
-            if self._boards[first_board_key]._is_new:
-                self.closeBoard(self._boards[first_board_key]._board_id)
+            if self._boards[first_board_key].is_new:
+                self.closeBoard(self._boards[first_board_key].board_id)
         self.boardFactory(board_path)
         self.updateConfigFile()
 
     def storeBoardState(self, board_id: int) -> None:
         # print("storeBoardState")
         board_view_state = self._boards[board_id].getViewState()
-        board_path = self._boards[board_id]._board_path
+        board_path = self._boards[board_id].board_path
         for saved_board in self._app_config.recent_boards:
             if board_path == saved_board.path:
                 # update existing board
@@ -134,17 +134,19 @@ class CuteLook:
     def addBoardToRecent(self, board: ReferenceBoard) -> None:
         is_recent = False
         for i, saved_board in enumerate(self._app_config.recent_boards):
-            if board._board_path == saved_board.path:
-                # view state is stored locally only for recents boards
+            # check if the board is already in the recent list
+            if board.board_path == saved_board.path:
+                # view state is stored only for recents boards
                 board.restoreViewState(saved_board.view_state)
                 # move on to the top of recent boards list
                 self._app_config.recent_boards.pop(i)
                 self._app_config.recent_boards.insert(0, saved_board)
+                # confirm the board is already in the recent list
                 is_recent = True
                 break
         if not is_recent:
             board_list_entry = RefBoard()
-            board_list_entry.path = board._board_path
+            board_list_entry.path = board.board_path
             board_list_entry.view_state = board.getViewState()  # FIXME review needed
             self._app_config.recent_boards.insert(0, board_list_entry)
 
@@ -157,6 +159,6 @@ if __name__ == "__main__":
     ref_board = ""
     if len(sys.argv) > 1:
         ref_board = sys.argv[1]
-        # print(f"Loading refernece board: {ref_board}")
+        # print(f"Loading reference board: {ref_board}")
     cl = CuteLook(ref_board)
     sys.exit(app.exec_())

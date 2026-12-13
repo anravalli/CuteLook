@@ -70,8 +70,8 @@ class ReferenceBoardView(QMainWindow):
 
         # connect actions signals do board callbacks
         self._menu_factory.connect("new_board", self.newBoard)
-        self._menu_factory.connect("open_board", self.openBoard)
-        # self.addOpenSubMenu(self._board_actions["open_board"].action)
+        self._menu_factory.connect("open_board", self.openBoard) # <-- cut here
+        self._menu_factory.setup_recent_boards_submenu("open_board", self.openBoard, self.open_recent, None)
         self._menu_factory.connect("close_board",self.closeBoard)
         self._menu_factory.connect("save_board",self.saveBoard)
         self._menu_factory.connect("save_as_board",self.saveBoardAs)
@@ -115,6 +115,9 @@ class ReferenceBoardView(QMainWindow):
             line_edit.hide()
 
         line_edit.returnPressed.connect(accept_input)
+
+    def open_recent(self, recent_board_path: str) -> None:
+        self.new_board.emit(recent_board_path)
 
     def openBoard(self) -> None:
         board_ext = ".refboard"
