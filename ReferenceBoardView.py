@@ -20,12 +20,13 @@ from PyQt5.QtCore import Qt, QSize, QPoint, QRect, pyqtSignal, QRectF, QPointF
 
 from ReferenceImageView import FloatingImageWidget
 from CustomWidgets import FloatingLineEdit, SelectionBox, OverlayLabel
+from CuteLookConfig import RefBoard
 
 # from ReferenceBoard import *
 from ReferenceBoardModels import ReferenceImageModel
 from UnitTesting import RunTest
 
-from ReferenceBoardActions import ReferenceBoardMenuFactory
+from ReferenceBoardActions import ReferenceBoardMenuFacade
 
 class ReferenceBoardView(QMainWindow):
     _opened_images: dict[str, QGraphicsProxyWidget] = None
@@ -35,7 +36,7 @@ class ReferenceBoardView(QMainWindow):
     _board_area: BoardGraphicView = None
     _board_scene: QGraphicsScene = None
 
-    _menu_factory:  ReferenceBoardMenuFactory = None
+    _menu_factory:  ReferenceBoardMenuFacade = None
     _context_menu_pos: QPoint = None
     _toolbar: QToolBar = None
 
@@ -65,13 +66,14 @@ class ReferenceBoardView(QMainWindow):
 
         self.setCentralWidget(self._board_area)
 
-        self._menu_factory = ReferenceBoardMenuFactory(self)
+        self._menu_factory = ReferenceBoardMenuFacade(self)
         self._toolbar = self._menu_factory.toolbar
 
         # connect actions signals do board callbacks
         self._menu_factory.connect("new_board", self.newBoard)
-        self._menu_factory.connect("open_board", self.openBoard) # <-- cut here
-        self._menu_factory.setup_recent_boards_submenu("open_board", self.openBoard, self.open_recent, None)
+        self._menu_factory.connect("open_board", self.openBoard)
+        # setup empty recent board menu
+        self._menu_factory.setup_recent_boards_submenu("open_board", self.openBoard, self.open_recent)
         self._menu_factory.connect("close_board",self.closeBoard)
         self._menu_factory.connect("save_board",self.saveBoard)
         self._menu_factory.connect("save_as_board",self.saveBoardAs)
@@ -89,6 +91,9 @@ class ReferenceBoardView(QMainWindow):
         self._img_name_label.hide()
         self._img_highlight_box = SelectionBox(parent=self._board_area)
         self._img_highlight_box.hide()
+
+    def update_recent_boards_list(self, board_list: list[RefBoard]):
+        self._menu_factory.update_recent_boards_submenu(board_list)
 
     def updateImageNameLabelPosition(self):
         view_rect = self._board_area.rect()

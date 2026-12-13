@@ -15,6 +15,7 @@ from PyQt5.QtCore import QSize
 from pydantic import BaseModel, ValidationError
 
 from RecentBoardMenu import RecentBoardMenu
+from CuteLookConfig import RefBoard
 
 class BoardActionConfigModel(BaseModel):
     custom_icon: list[str] = []
@@ -44,7 +45,7 @@ class ReferenceBoardAction:
         self.action.setStatusTip(action_cfg.tooltip)
 
 
-class ReferenceBoardMenuFactory:
+class ReferenceBoardMenuFacade:
 
     _toolbar: QToolBar = None
     _context_menu: QMenu = None
@@ -52,7 +53,7 @@ class ReferenceBoardMenuFactory:
     _use_os_theme: bool = False
     _board_actions: dict[str, ReferenceBoardAction] = None
 
-    _recent_boards_menu: QMenu = None
+    _recent_boards_menu: RecentBoardMenu = None
 
     def __init__(self, parent: QMainWindow):
 
@@ -118,15 +119,18 @@ class ReferenceBoardMenuFactory:
 
     def setup_recent_boards_submenu(self, action_key: str,
                                     open_callback: typing.Callable[[], None],
-                                    open_recent_callback: typing.Callable[[], None],
-                                    board_list = None) -> None :
-        self._recent_boards_menu = RecentBoardMenu(board_list, open_callback, open_recent_callback)
+                                    open_recent_callback: typing.Callable[[str], None]) -> None :
+
+        self._recent_boards_menu = RecentBoardMenu(open_callback, open_recent_callback)
+
         self._board_actions[action_key].action.setMenu(self._recent_boards_menu)
-        #self._recent_boards_menu.connect_open_file_dialog(callback)
+
         button = self._toolbar.widgetForAction(self._board_actions["open_board"].action)
         if button:
             button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        #     button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+
+    def update_recent_boards_submenu(self, board_list: list[RefBoard]) -> None:
+        self._recent_boards_menu.update_recent_list(board_list)
 
 
     @property

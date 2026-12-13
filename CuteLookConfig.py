@@ -15,6 +15,7 @@ class BoardViewState(BaseModel):
 
 class RefBoard(BaseModel):
     # index: int = 0
+    name: str = ""
     path: Path = Path("~/unknown.refboard")
     view_state: BoardViewState = BoardViewState()
 

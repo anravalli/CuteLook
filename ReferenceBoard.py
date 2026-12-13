@@ -7,13 +7,14 @@ from UnitTesting import RunTest, TestFunction, TestFailedException
 from ReferenceBoardModels import ReferenceBoardModel, ReferenceImageModel
 from ReferenceBoardView import ReferenceBoardView
 from ReferenceImageView import FloatingImageState
-from CuteLookConfig import BoardViewState
+from CuteLookConfig import CuteLookConfig, RefBoard, BoardViewState
 
 
 # Reference Board controller
 class ReferenceBoard:
     _reference_board: ReferenceBoardModel = None
     _board_window: ReferenceBoardView = None
+    _app_config: CuteLookConfig = None
 
     _board_path: pathlib.Path = pathlib.Path("./unknown.refboard")
     _modified: bool = False
@@ -29,7 +30,7 @@ class ReferenceBoard:
         board_id: int,
         model: ReferenceBoardModel,
         view: ReferenceBoardView,
-        view_state: BoardViewState = BoardViewState(),
+        app_cfg: CuteLookConfig
     ) -> None:
         self._z_stack = {}
         self._selected_images = []
@@ -38,22 +39,21 @@ class ReferenceBoard:
         self._board_window = view
         self._board_window.setWindowTitle(model.board_name)
 
-        self.restoreViewState(view_state)
+        self._app_config = app_cfg
+
+        # update view state
+        self.restoreViewState(BoardViewState())
 
         self._board_window.add_image.connect(self.addNewImage)
         self._board_window.save_board.connect(self.save)
         self._board_window.rename_board.connect(self.renameBoard)
         self._board_window.deselect_images.connect(self.deselectAllImages)
+        self._board_window.update_recent_boards_list(self._app_config.recent_boards)
 
         self.loadRefImages()
 
         self._board_window.show()
 
-    def view(self) -> ReferenceBoardView:
-        return self._board_window
-
-    # def setBoardPath(self, path: pathlib.Path) -> None:
-    #     self._board_path = path
 
     def updateModifiedStatus(self, modified: bool) -> None:
         title = self._reference_board.board_name
@@ -303,9 +303,6 @@ class ReferenceBoard:
         self._board_window.setWindowTitle(new_name)
         self.updateModifiedStatus(True)
 
-    def name(self) -> str:
-        return self._reference_board.board_name
-
     # need unit test
     def renameImage(self, old_name: str, new_name: str) -> None:
         # check if the new name is the same as the old one
@@ -327,9 +324,6 @@ class ReferenceBoard:
             f'Image "{img_name}" not part of this board'
         )
         return self._reference_board.reference_images[img_name]
-
-    def getModel(self) -> ReferenceBoardModel:
-        return self._reference_board
 
     def getViewState(self) -> BoardViewState:
         # print(f'Getting view state for board "{self._board_id}"')
@@ -374,6 +368,44 @@ class ReferenceBoard:
         # print(f"Restored view ZOOM factor: {self._board_window._board_area._scale}")
         # print(f"restoring scene center to: {view_state.scene_center["x"]}, {view_state.scene_center["y"]}")
         self._board_window.setSceneCenter(view_state.scene_center["x"], view_state.scene_center["y"])
+
+    def addToRecentBoardList(self) -> None:
+        is_recent = False
+        for i, saved_board in enumerate(self._app_config.recent_boards):
+            # check if the board is already in the recent list
+            if self.board_path == saved_board.path:
+                # view state is stored only for recents boards
+                self.restoreViewState(saved_board.view_state)
+                # move on to the top of recent boards list
+                self._app_config.recent_boards.pop(i)
+                self._app_config.recent_boards.insert(0, saved_board)
+                # confirm the board is already in the recent list
+                is_recent = True
+                break
+        if not is_recent:
+            board_list_entry = RefBoard()
+            board_list_entry.name = self.name
+            board_list_entry.path = self.board_path
+            board_list_entry.view_state = self.getViewState()
+            self._app_config.recent_boards.insert(0, board_list_entry)
+
+            board_list_len = len(self._app_config.recent_boards)
+            if board_list_len < self._app_config.max_recent_boards:
+                self._app_config.recent_boards.pop(board_list_len-1)
+
+        self._board_window.update_recent_boards_list(self._app_config.recent_boards)
+
+    @property
+    def view(self) -> ReferenceBoardView:
+        return self._board_window
+
+    @property
+    def model(self) -> ReferenceBoardModel:
+        return self._reference_board
+
+    @property
+    def name(self) -> str:
+        return self._reference_board.board_name
 
     @property
     def is_new(self):

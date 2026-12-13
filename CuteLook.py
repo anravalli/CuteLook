@@ -64,7 +64,8 @@ class CuteLook:
         board_view = ReferenceBoardView(new_board_id)
 
         # 3. create the controller
-        new_board = ReferenceBoard(new_board_id, board_model, board_view)
+        new_board = ReferenceBoard(new_board_id, board_model,
+                                   board_view, self._app_config)
         new_board.is_new = is_new
         new_board.has_name = has_name
         new_board.board_path = board_path
@@ -78,7 +79,7 @@ class CuteLook:
         self._boards[new_board_id] = new_board
 
         if not new_board.is_new:
-            self.addBoardToRecent(new_board)
+            new_board.addToRecentBoardList()
 
     def closeBoard(self, board_id: int) -> None:
         print(f"CuteLook - close board: {board_id}")
@@ -112,11 +113,13 @@ class CuteLook:
         # print("storeBoardState")
         board_view_state = self._boards[board_id].getViewState()
         board_path = self._boards[board_id].board_path
+        board_name= self._boards[board_id].name
         for saved_board in self._app_config.recent_boards:
             if board_path == saved_board.path:
                 # update existing board
                 # print("update existing board")
                 saved_board.view_state = board_view_state
+                saved_board.name = board_name
                 break
         self.updateConfigFile()
 
@@ -130,25 +133,6 @@ class CuteLook:
         with open(self._app_config_path, "r", encoding="utf-8") as f:
             json_cfg = f.read()
         self._app_config = CuteLookConfig.model_validate_json(json_cfg)
-
-    def addBoardToRecent(self, board: ReferenceBoard) -> None:
-        is_recent = False
-        for i, saved_board in enumerate(self._app_config.recent_boards):
-            # check if the board is already in the recent list
-            if board.board_path == saved_board.path:
-                # view state is stored only for recents boards
-                board.restoreViewState(saved_board.view_state)
-                # move on to the top of recent boards list
-                self._app_config.recent_boards.pop(i)
-                self._app_config.recent_boards.insert(0, saved_board)
-                # confirm the board is already in the recent list
-                is_recent = True
-                break
-        if not is_recent:
-            board_list_entry = RefBoard()
-            board_list_entry.path = board.board_path
-            board_list_entry.view_state = board.getViewState()  # FIXME review needed
-            self._app_config.recent_boards.insert(0, board_list_entry)
 
 
 if __name__ == "__main__":
