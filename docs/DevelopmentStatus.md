@@ -42,7 +42,7 @@ Status:
 - [x] add a proper build/packging infrastructure to ease app distribution
 - [x] image contour should be highlighted and drawn in foreground on mouse over
 - [x] image name shall be displayed at the bottom of the board view (in foreground) on mouse over
-- [ ] implement a "recently opened boards" list and make it available through the file menu
+- [x] implement a "recently opened boards" list and make it available through the file menu
 - [x] set board name on save
 
 ### Version 0.9.9

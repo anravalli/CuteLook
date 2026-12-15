@@ -46,7 +46,7 @@ class ReferenceBoardView(QMainWindow):
 
     add_image: typing.ClassVar[pyqtSignal] = pyqtSignal(list)
 
-    save_board: typing.ClassVar[pyqtSignal] = pyqtSignal(bool)
+    save_board: typing.ClassVar[pyqtSignal] = pyqtSignal(int, bool)
     close_board: typing.ClassVar[pyqtSignal] = pyqtSignal(int)
     new_board: typing.ClassVar[pyqtSignal] = pyqtSignal(str)
     rename_board: typing.ClassVar[pyqtSignal] = pyqtSignal(str)
@@ -160,10 +160,10 @@ class ReferenceBoardView(QMainWindow):
         return reply == QMessageBox.Yes
 
     def saveBoard(self) -> None:
-        self.save_board.emit(False)
+        self.save_board.emit(self._board_id, False)
 
     def saveBoardAs(self) -> None:
-        self.save_board.emit(True)
+        self.save_board.emit(self._board_id, True)
 
     def openSaveDialog(self, default_path: str) -> str:
         # print(f"default_path name:  {default_path}")

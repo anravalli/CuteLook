@@ -74,6 +74,7 @@ class CuteLook:
         # print("CuteLook - connect signals")
         board_view.close_board.connect(self.closeBoard)
         board_view.new_board.connect(self.openBoard)
+        board_view.save_board.connect(self.saveBoard)
 
         # 5. store the board
         self._boards[new_board_id] = new_board
@@ -84,10 +85,11 @@ class CuteLook:
     def closeBoard(self, board_id: int) -> None:
         print(f"CuteLook - close board: {board_id}")
         try:
-            if self._boards[board_id].canBeClosed():
+            board = self._boards[board_id]
+            if board.canBeClosed():
                 # print(f"Storing state for board {board_id}")
-                self.storeBoardState(board_id)
-                self._boards[board_id].close()
+                if not board.modified: self.storeBoardState(board_id)
+                board.close()
                 # print(f"removing board {board_id}")
                 del self._boards[board_id]
                 # print("...removed")
@@ -97,6 +99,17 @@ class CuteLook:
 
         except Exception as e:
             print(f'Excepltion cought while closing board "{board_id}":\n\t{e}')
+
+    def saveBoard(self, board_id: int, name_changed: bool) -> None:
+        try:
+            board = self._boards[board_id]
+            board.save(name_changed)
+            self.storeBoardState(board_id)
+        except KeyError as e:
+            print(f'The board "{board_id}" does not exist (details:\n\t{e})')
+        except Exception as e:
+            print(f'Excepltion cought while closing board "{board_id}":\n\t{e}')
+
 
     # callback for UI open_board action
     def openBoard(self, board_path: str) -> None:
@@ -115,6 +128,7 @@ class CuteLook:
         board_path = self._boards[board_id].board_path
         board_name= self._boards[board_id].name
         for saved_board in self._app_config.recent_boards:
+            # print("checking {}".format(saved_board.name))
             if board_path == saved_board.path:
                 # update existing board
                 # print("update existing board")
@@ -128,6 +142,9 @@ class CuteLook:
         with open(self._app_config_path, "w", encoding="utf-8") as f:
             json_output = self._app_config.model_dump_json(indent=4)
             f.write(json_output)
+        for board in self._boards.values():
+            # print("refreshing board {}".format(board.name))
+            board.reload_configuration()
 
     def loadConfig(self) -> None:
         with open(self._app_config_path, "r", encoding="utf-8") as f:

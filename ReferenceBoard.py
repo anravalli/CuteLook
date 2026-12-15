@@ -45,9 +45,9 @@ class ReferenceBoard:
         self.restoreViewState(BoardViewState())
 
         self._board_window.add_image.connect(self.addNewImage)
-        self._board_window.save_board.connect(self.save)
-        self._board_window.rename_board.connect(self.renameBoard)
+        self._board_window.rename_board.connect(self.rename)
         self._board_window.deselect_images.connect(self.deselectAllImages)
+
         self._board_window.update_recent_boards_list(self._app_config.recent_boards)
 
         self.loadRefImages()
@@ -62,7 +62,7 @@ class ReferenceBoard:
         self._modified = modified
         self._board_window.setWindowTitle(title)
 
-    def renameBoard(self, new_name):
+    def rename(self, new_name):
         if new_name != self._reference_board.board_name:
             self._reference_board.board_name = new_name
             self.updateModifiedStatus(True)
@@ -298,12 +298,6 @@ class ReferenceBoard:
         self.updateModifiedStatus(True)
 
     # need unit test
-    def rename(self, new_name: str) -> None:
-        self._reference_board.board_name = new_name
-        self._board_window.setWindowTitle(new_name)
-        self.updateModifiedStatus(True)
-
-    # need unit test
     def renameImage(self, old_name: str, new_name: str) -> None:
         # check if the new name is the same as the old one
         # assert old_name != new_name, f'New name is equal to current one'
@@ -395,6 +389,9 @@ class ReferenceBoard:
 
         self._board_window.update_recent_boards_list(self._app_config.recent_boards)
 
+    def reload_configuration(self) -> None:
+        self._board_window.update_recent_boards_list(self._app_config.recent_boards)
+
     @property
     def view(self) -> ReferenceBoardView:
         return self._board_window
@@ -434,6 +431,11 @@ class ReferenceBoard:
     @has_name.setter
     def has_name(self, value):
         self._has_name = value
+
+    @property
+    def modified(self):
+        return self._modified
+
 
 from os import remove
 
