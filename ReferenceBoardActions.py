@@ -61,25 +61,20 @@ class ReferenceBoardMenuFacade:
 
         self._toolbar = parent.addToolBar("Main Toolbar")
         self._toolbar.setIconSize(QSize(24, 16))
-
-        # create actions
-        self.__load_action_config(parent)
-        # add actions to toolbar
-        for board_action in self._board_actions.values():
-            if board_action is None:
-                self._toolbar.addSeparator()
-                continue
-            self._toolbar.addAction(board_action.action)
-
-        # add actions to context menu
         self._context_menu = QMenu(parent)
-        for board_action in self._board_actions.values():
-            if board_action is None:
+
+        # load actions from configuration file
+        self.__load_action_config(parent)
+
+        # add actions to toolbar and context menu
+        for name, action in self._board_actions.items():
+            if name.startswith("separator"):
+                self._toolbar.addSeparator()
                 self._context_menu.addSeparator()
                 continue
-            self._context_menu.addAction(board_action.action)
+            self._toolbar.addAction(action.action)
+            self._context_menu.addAction(action.action)
 
-        # self.__setup_recent_boards_submenu()
 
     def __load_action_config(self, parent: QWidget):
         with open("./BoardActionsConfig.json", "r", encoding="utf-8") as f:

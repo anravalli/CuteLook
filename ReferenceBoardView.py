@@ -36,7 +36,7 @@ class ReferenceBoardView(QMainWindow):
     _board_area: BoardGraphicView = None
     _board_scene: QGraphicsScene = None
 
-    _menu_factory:  ReferenceBoardMenuFacade = None
+    _menu_facade:  ReferenceBoardMenuFacade = None
     _context_menu_pos: QPoint = None
     _toolbar: QToolBar = None
 
@@ -58,31 +58,29 @@ class ReferenceBoardView(QMainWindow):
         self._opened_images = {}
         self._board_id = board_id
 
-        # self.setGeometry(100, 100, 800, 600)
-
         self._board_scene = QGraphicsScene()
         self._board_area = BoardGraphicView(self._board_scene)
         self._board_area.setStyleSheet("background-color: #232323;")
 
         self.setCentralWidget(self._board_area)
 
-        self._menu_factory = ReferenceBoardMenuFacade(self)
-        self._toolbar = self._menu_factory.toolbar
+        self._menu_facade = ReferenceBoardMenuFacade(self)
+        self._toolbar = self._menu_facade.toolbar
 
         # connect actions signals do board callbacks
-        self._menu_factory.connect("new_board", self.newBoard)
-        self._menu_factory.connect("open_board", self.openBoard)
+        self._menu_facade.connect("new_board", self.newBoard)
+        self._menu_facade.connect("open_board", self.openBoard)
         # setup empty recent board menu
-        self._menu_factory.setup_recent_boards_submenu("open_board", self.openBoard, self.open_recent)
-        self._menu_factory.connect("close_board",self.closeBoard)
-        self._menu_factory.connect("save_board",self.saveBoard)
-        self._menu_factory.connect("save_as_board",self.saveBoardAs)
-        self._menu_factory.connect("add_image",self.openImage)
-        self._menu_factory.connect("show_hide_image",self.showHideImages)
-        self._menu_factory.connect("fit_to_view",self.fitIntoView)
-        self._menu_factory.connect("reset_zoom",self.resetZoom)
+        self._menu_facade.setup_recent_boards_submenu("open_board", self.openBoard, self.open_recent)
+        self._menu_facade.connect("close_board", self.closeBoard)
+        self._menu_facade.connect("save_board", self.saveBoard)
+        self._menu_facade.connect("save_as_board", self.saveBoardAs)
+        self._menu_facade.connect("add_image", self.openImage)
+        self._menu_facade.connect("show_hide_image", self.showHideImages)
+        self._menu_facade.connect("fit_to_view", self.fitIntoView)
+        self._menu_facade.connect("reset_zoom", self.resetZoom)
 
-        self._menu_factory.append_additional_actions(self, "Rename Board", self.renameBoard)
+        self._menu_facade.append_additional_actions(self, "Rename Board", self.renameBoard)
         self._board_area.setContextMenuPolicy(Qt.CustomContextMenu)
         self._board_area.customContextMenuRequested.connect(self.showBoardContexMenu)
 
@@ -93,7 +91,7 @@ class ReferenceBoardView(QMainWindow):
         self._img_highlight_box.hide()
 
     def update_recent_boards_list(self, board_list: list[RefBoard]):
-        self._menu_factory.update_recent_boards_submenu(board_list)
+        self._menu_facade.update_recent_boards_submenu(board_list)
 
     def updateImageNameLabelPosition(self):
         view_rect = self._board_area.rect()
@@ -107,13 +105,14 @@ class ReferenceBoardView(QMainWindow):
         self.updateImageNameLabelPosition()
 
     def showBoardContexMenu(self, point: QPoint) -> None:
-        ctx_menu = self._menu_factory.context_menu
+        ctx_menu = self._menu_facade.context_menu
         self._context_menu_pos = self._board_area.mapToGlobal(point)
         ctx_menu.exec_(self._context_menu_pos)
 
     def renameBoard(self):
         le_pos = QPoint(self._context_menu_pos.x(), QCursor.pos().y())
-        line_edit = FloatingLineEdit("New board name", pos=le_pos, parent=self)
+        mapped_le_pos = self._board_area.mapFromGlobal(le_pos)
+        line_edit = FloatingLineEdit("New board name", pos=mapped_le_pos, parent=self)
 
         def accept_input():
             self.rename_board.emit(line_edit.text())
@@ -236,19 +235,19 @@ class ReferenceBoardView(QMainWindow):
             for image in self._opened_images.values():
                 image.show()
             self._image_hidden = False
-            self._menu_factory.set_action_icon_index(action_name, 0)
+            self._menu_facade.set_action_icon_index(action_name, 0)
         else:
             for image in self._opened_images.values():
                 image.hide()
             self._image_hidden = True
-            self._menu_factory.set_action_icon_index(action_name, 1)
+            self._menu_facade.set_action_icon_index(action_name, 1)
             self._img_highlight_box.hide()
             self._img_name_label.hide()
 
     def setImageHide(self) -> None:
         #FIXME: manually hiding all images should have the same effect of calling "showHideImages"
         self._image_hidden = True
-        self._menu_factory.set_action_icon_index("show_hide_image", 2)
+        self._menu_facade.set_action_icon_index("show_hide_image", 2)
         self._img_highlight_box.hide()
         self._img_name_label.hide()
 
